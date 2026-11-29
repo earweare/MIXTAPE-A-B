@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.8
+# MIXTAPE A-B — v0.4.9
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -148,3 +148,7 @@ La synchronisation inverse depuis le curseur YouTube a été retirée : les volu
 ## v0.4.8 — Lecture avec son
 
 Lecture individuelle et générale réappliquent le niveau et demandent explicitement la sortie du muet YouTube pour les pistes audibles, sans dépendre de son état mis en cache. Un bouton Activer le son apparaît si YouTube reste muet. Aucun réajustement périodique du volume.
+
+## v0.4.9 — Séparer lecture et volume
+
+La sortie du muet est demandée uniquement par Lecture / Activer le son, avant le réglage du niveau. Les sliders, le LFO et les événements YouTube envoient uniquement setVolume, jamais unMute.
