@@ -32,3 +32,11 @@ L’enregistrement d’une mixtape sauvegarde ses réglages, pas un fichier audi
 Source importée depuis la version publiée 15, commit `b88f8c7fa2c10cf0a4ffe4840980c924d161638b`.
 
 DSF©2026
+
+## Erreur YouTube 153
+
+Les deux lecteurs définissent `referrerpolicy="strict-origin-when-cross-origin"` avant leur chargement et transmettent l’origine réelle de la page à l’API. Cette configuration est conservée au changement de playlist et au rappel d’une mixtape.
+
+Ne pas ouvrir `dist/index.html` directement en `file://` : utiliser le serveur local décrit ci-dessus ou le site HTTPS. Si l’erreur 153 persiste sur le site, ouvrir son adresse directement dans un onglet et vérifier si une extension ou une politique de confidentialité supprime le référent. Le paramètre `origin` ne remplace pas l’en-tête HTTP `Referer`.
+
+Les modifications du dépôt ne mettent pas automatiquement à jour la version sur chatgpt.site : celle-ci doit être republiée séparément.
