@@ -1,15 +1,18 @@
-# MIXTAPE A-B — v0.2.3
+# MIXTAPE A-B — v0.3.0
 
-Station de mixage de deux playlists YouTube, par DSF.
+Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
 Version en ligne : https://double-playlist-dsf.earweare.chatgpt.site
 
 ## Fonctionnalités
 
-- Deux playlists visibles, avec titres et vignettes des morceaux.
+- 2 à 8 lecteurs A–H ajoutés/retirés avec +/−, avec titres et vignettes.
 - Lecture, pause, navigation, volume et vitesse par platine.
 - Volume et transport généraux.
-- Crossfader manuel ou automatique vers A/B, durée en millisecondes.
+- Crossfader commun entre groupes X/Y ; affectation X, Y ou Indépendant par lecteur.
+- Fondu automatique en millisecondes ou LFO : sinus, triangle, dent de scie, aléatoire lissé.
+- LFO réglable de 0,005 à 2 Hz (cycle de 200 à 0,5 s), profondeur et centre.
+- Un geste manuel sur le crossfader, Centrer ou un fondu X/Y désactive le LFO.
 - Boucles de passage avec repères d’entrée et de sortie.
 - Enregistrement et rappel de mixtapes nommées dans le navigateur.
 
@@ -72,3 +75,10 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Le panneau Playlists est escamotable indépendamment dans A et B.
 - Replié au premier lancement ; état ouvert/fermé mémorisé par platine dans le navigateur.
 - Masquer le panneau conserve la sélection et la lecture.
+
+### 0.3.0 — 29 novembre 2026
+- Lecteurs A–H ajoutables avec + et retrait du dernier avec −, deux par ligne.
+- Mixeur commun X/Y et affectation indépendante par lecteur.
+- LFO du crossfade avec fréquence, profondeur, centre et quatre formes.
+- Mixtapes : sauvegarde du nombre de lecteurs, des affectations et du LFO ; compatibilité avec les anciennes mixtapes A/B.
+- Vérification navigateur : ajout/retrait, rappel ABCD avec groupes et LFO, reprise manuelle. La lecture simultanée de huit vidéos reste dépendante du navigateur et de YouTube.
