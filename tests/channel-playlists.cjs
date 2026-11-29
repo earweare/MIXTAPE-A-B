@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),ass
  await page.route('https://**/*',async route=>{const url=new URL(route.request().url());if(url.hostname==='www.googleapis.com'){
  let data;if(url.pathname.endsWith('/channels'))data={items:[{id:url.searchParams.get('forHandle')}]};else data={items:[{id:url.searchParams.get('pageToken')?'PLsecond':'PLfirst',snippet:{title:url.searchParams.get('pageToken')?'Deuxième':'Première'},contentDetails:{itemCount:12}}],...(url.searchParams.has('pageToken')?{}:{nextPageToken:'next'})};return route.fulfill({json:data});}return route.abort();});
  await page.goto('http://127.0.0.1:8765');await page.locator('.channel-picker').nth(1).waitFor({state:'attached'});
+ await page.locator('#deckA .channel-picker summary').click();await page.locator('#deckB .channel-picker summary').click();
  assert.equal(await page.locator('.channel-picker').count(),2);
  await page.locator('#deckA [data-settings]').click();await page.locator('.youtube-settings input').fill('test-key');await page.locator('.youtube-settings button[type=submit]').click();
  await page.locator('#deckA .channel-results option:not([value=""])').nth(1).waitFor({state:'attached'});await page.locator('#deckB .channel-results option:not([value=""])').nth(1).waitFor({state:'attached'});
