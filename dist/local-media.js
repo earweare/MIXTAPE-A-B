@@ -54,7 +54,7 @@ function loadLocalFiles(d,files,options={}){
  if(!files.length)return;
  if(files.some(f=>!f.type.startsWith('video/')&&!/\.(mp4|m4v|mov|webm|ogv|ogg|mkv)$/i.test(f.name)))throw Error('Sélectionnez des fichiers vidéo.');
  const graph=localAudioGraph();graph.context.resume().catch(()=>{});
- disposeDeckSource(d);d.sourceType='local';d.localWaiting=false;d.localFiles=files.map(fileDescriptor);files.forEach(f=>localFileBank.set(localFileKey(f),f));
+ disposeDeckSource(d);d.sourceType='local';d.lastVolume=null;d.localWaiting=false;d.localFiles=files.map(fileDescriptor);files.forEach(f=>localFileBank.set(localFileKey(f),f));
  const video=document.createElement('video');video.playsInline=true;video.preload='auto';video.setAttribute('aria-label','Vidéo locale '+d.letter);
  d.root.querySelector('.video').append(video);d.localVideo=video;
  const source=graph.context.createMediaElementSource(video),gain=graph.context.createGain();source.connect(gain);gain.gain.value=0;
