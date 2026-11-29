@@ -77,9 +77,9 @@ function loadLocalFiles(d,files,options={}){
   destroy:()=>{destroyed=true;video.pause();video.removeAttribute('src');video.load();source.disconnect();gain.disconnect();urls.forEach(url=>URL.revokeObjectURL(url));d.localVideo=null}
  };
  video.onloadedmetadata=()=>{if(destroyed)return;d.ready=true;video.playbackRate=rate;d.pendingRate=null;d.pendingLoop=null;d.root.querySelectorAll('[data-action],.speed select').forEach(b=>b.disabled=false);if(options.loop){restoreLoop(d,options.loop);options.loop=null}if(d.loopUI)d.loopUI.fieldset.disabled=false;paintSource(d);rates(d);highlight(d);mix();updateTransport();status(d,'Prêt : '+files[index].name);if(playOnLoad)play()};
- video.onplay=()=>{status(d,'Lecture : '+files[index].name);highlight(d)};video.onpause=()=>{if(!destroyed)status(d,'En pause : '+files[index].name)};
+ video.onplay=()=>{paintTransport();status(d,'Lecture : '+files[index].name);highlight(d)};video.onpause=()=>{if(!destroyed){paintTransport();status(d,'En pause : '+files[index].name)}};
  video.ontimeupdate=()=>{if(destroyed||!d.localUI)return;d.localUI.seek.max=Number.isFinite(video.duration)?video.duration:0;if(document.activeElement!==d.localUI.seek)d.localUI.seek.value=video.currentTime;d.localUI.time.textContent=formatMediaTime(video.currentTime)+' / '+formatMediaTime(video.duration)};
- video.onended=()=>{if(d.loop?.enabled)loopTick(d);else if(index<files.length-1)choose(index+1,true);else status(d,'Fin de la collection locale')};
+ video.onended=()=>{paintTransport();if(d.loop?.enabled)loopTick(d);else if(index<files.length-1)choose(index+1,true);else status(d,'Fin de la collection locale')};
  video.onerror=()=>{if(destroyed)return;d.ready=false;updateTransport();status(d,'Vidéo illisible : essayez un MP4 H.264/AAC ou un WebM compatible avec votre navigateur.')};
  d.ids=[];d.tracks.replaceChildren();files.forEach((file,i)=>{const button=document.createElement('button');button.className='track';button.textContent=String(i+1).padStart(2,'0')+' · '+file.name;button.onclick=()=>choose(i,true);d.tracks.append(button)});d.count.textContent=files.length+' vidéos locales';
  choose(index);paintSource(d);updateTransport();persist();
