@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.2.0
+# MIXTAPE A-B — v0.2.1
 
 Station de mixage de deux playlists YouTube, par DSF.
 
@@ -58,3 +58,8 @@ La version est affichée en haut de l’application, dans le titre de l’onglet
 - Numéro de version visible.
 
 Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAPE-A-B, la branche main, puis Fetch origin et Pull origin. Relancer le serveur local si nécessaire, et recharger la page.
+
+### 0.2.1 — 29 novembre 2026
+- Menu déroulant Playlist dans chaque platine, sous le choix de chaîne.
+- Choisir une entrée charge directement la playlist sur la platine concernée.
+- Recherche conservée pour filtrer le menu ; état explicite sans clé ou en cas d’erreur.
