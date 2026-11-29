@@ -26,14 +26,14 @@ function paintDeckVolume(d){
 function applyDeckVolume(d,hasSolo,force=false){
  if(!d.ready||!d.player)return;
  const target=(d.muted?0:deckAudioGain(d,hasSolo))*clamp(d.volume.value,85);
- const value=d.sourceType==='local'?target:Math.round(target),muted=value===0;
+ const value=d.sourceType==='local'?target:Math.round(target);
  if(!force&&d.lastVolume===value&&d.lastGroup===d.group)return;
  try{
   d.player.setVolume(value);
   if(d.sourceType!=='local'){
-   if(muted)d.player.mute?.();else d.player.unMute?.();
+   if(value>0&&force&&d.player.isMuted?.())d.player.unMute?.();
    // Wait for the asynchronous player acknowledgement before interpreting its controls.
-   d.audioPending=true;d.audioSentAt=Date.now();d.lastMuted=muted;
+   d.audioPending=true;d.audioSentAt=Date.now();
   }
   d.lastVolume=value;d.lastGroup=d.group;paintDeckVolume(d);
  }catch(error){d.lastVolume=null;status(d,'Volume non transmis : relancez la lecture de cette piste.');}
@@ -43,17 +43,16 @@ function syncYouTubeVolume(d){
  try{
   const actual=d.player.getVolume(),muted=!!d.player.isMuted();
   if(!Number.isFinite(actual))return;
-  const matches=Math.abs(actual-d.lastVolume)<1&&muted===d.lastMuted;
+  const matches=Math.abs(actual-d.lastVolume)<1;
   if(d.audioPending){
    if(matches)d.audioPending=false;
    else if(Date.now()-d.audioSentAt>1500)applyDeckVolume(d,decks.some(t=>t.solo),true);
    return;
   }
-  if(matches)return;
+  if(matches||muted)return;
   const hasSolo=decks.some(t=>t.solo),gain=deckAudioGain(d,hasSolo);
   // Master zero, excluded solo and closed crossfade must remain silent.
-  if(gain<0.0001){applyDeckVolume(d,hasSolo,true);return;}
-  if(muted!==d.lastMuted)d.muted=muted;
+  if(d.muted||gain<0.0001){applyDeckVolume(d,hasSolo,true);return;}
   if(Math.abs(actual-d.lastVolume)>=1&&actual>0){d.volume.value=clamp(actual/gain,85);}
   else if(actual===0&&d.lastVolume>=1&&!muted&&!d.muted)d.volume.value=0;
   applyDeckVolume(d,hasSolo,true);paintTrackSwitches(d,hasSolo);persist();
