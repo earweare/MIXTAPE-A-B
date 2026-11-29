@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.3.2
+# MIXTAPE A-B — v0.3.3
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -90,3 +90,8 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 
 ### 0.3.2 — 29 novembre 2026
 - Commandes Lecteurs, + et − intégrées au bandeau du haut ; espace récupéré pour les platines.
+
+### 0.3.3 — 29 novembre 2026
+- Quatre tranches verticales par défaut : A+B à gauche (X), C+D à droite (Y).
+- Crossfade, volume général, transport et LFO dans une colonne centrale.
+- La disposition est mise à jour sans déplacer les iframes, pour préserver la lecture.
