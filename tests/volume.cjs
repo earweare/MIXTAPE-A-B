@@ -7,7 +7,7 @@ const ctx={decks,$:s=>ui[s],clamp:(n,f)=>Number.isFinite(+n)?Math.max(0,Math.min
 vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function deckAudioGain'),source.indexOf('\nfunction metadata')),ctx);
 ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[40,40]);
 ui['#cross'].value=100;ctx.mix(false);assert.deepEqual(decks.map(d=>d.player.value),[40,40]);assert.equal(decks[0].player.calls,1,'video LFO does not flood audio');
-decks[0].player.value=100;decks[0].player.muted=true;ctx.mix();assert.equal(decks[0].player.value,40,'manual action resends unchanged cached value');assert.equal(decks[0].player.muted,false);
+decks[0].player.value=100;decks[0].player.muted=true;ctx.mix();assert.equal(decks[0].player.value,40,'manual action resends unchanged cached value');assert.equal(decks[0].player.muted,true,'volume does not change native mute');decks[0].player.muted=false;
 decks[0].volume.value=20;ctx.mix();assert.equal(decks[0].player.value,16);
 ui['#master'].value=0;ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[0,0]);
 ui['#master'].value=50;ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[10,25]);
@@ -39,3 +39,9 @@ decks[0].muted=true;ctx.startDeck(decks[0]);assert.equal(unmuted,1);assert.equal
 decks[0].muted=false;decks[0].player.isMuted=()=>true;decks[0].soundUnlock={hidden:true};ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,false);
 ui['#master'].value=0;ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,true);
 console.log('PASS: explicit playback unlock, stale mute state, track mute and master-zero priority');
+
+ui['#master'].value=50;decks[0].muted=false;
+const calls=[];decks[0].player.unMute=()=>{calls.push('unMute');decks[0].player.value=100};decks[0].player.setVolume=v=>{calls.push('volume');decks[0].player.value=v};decks[0].player.playVideo=()=>calls.push('play');
+ctx.startDeck(decks[0]);assert.deepEqual(calls,['unMute','volume','play']);assert.equal(decks[0].player.value,40);
+calls.length=0;decks[0].volume.value=20;ctx.mix();assert.deepEqual(calls,['volume']);assert.equal(decks[0].player.value,10);
+console.log('PASS: unlock before setting gain; slider sends volume only, no mute/unmute');
