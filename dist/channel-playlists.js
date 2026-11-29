@@ -40,7 +40,7 @@
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();key=keyInput.value.trim();cache.clear();let stored=true;try{if(key)localStorage.setItem('mixtape-youtube-key',key);else localStorage.removeItem('mixtape-youtube-key')}catch{stored=false}dialog.close();panels.forEach(p=>{p.load();if(!stored)p.notice.textContent='Clé utilisable pour cette session uniquement : stockage du navigateur indisponible.';});};
  function settings(){keyInput.value=key;dialog.showModal();}
- decks.forEach((d,index)=>{
+ window.initChannelPicker=(d,index)=>{
   const panel=document.createElement('details');panel.className='channel-picker';panel.setAttribute('aria-label','Playlists de la platine '+d.letter);
   panel.innerHTML='<div class="channel-picker-top"><label>Chaîne<select aria-label="Chaîne de la platine '+d.letter+'"></select></label><button type="button" data-refresh title="Actualiser les playlists" aria-label="Actualiser les playlists '+d.letter+'">↻</button><button type="button" data-settings title="Configurer l’accès YouTube">Accès YouTube</button></div><input type="search" placeholder="Rechercher une playlist…" aria-label="Rechercher une playlist pour '+d.letter+'"><div class="channel-notice" role="status" aria-live="polite"></div><label class="playlist-menu-label">Playlist<select class="channel-results" aria-label="Playlist de la platine '+d.letter+'" disabled></select></label>';
   const body=document.createElement('div');body.className='channel-picker-body';body.append(...panel.childNodes);
@@ -52,7 +52,7 @@
   d.root.querySelector('.deck-top').after(panel);
   const select=panel.querySelector('select'),search=panel.querySelector('input'),notice=panel.querySelector('.channel-notice'),results=panel.querySelector('.channel-results');
   channels.forEach(handle=>{const option=document.createElement('option');option.value=handle;option.textContent=handle;select.append(option)});
-  select.value=channels[index];let items=[],generation=0;
+  select.value=channels[index%channels.length];let items=[],generation=0;
   function placeholder(text){
    results.replaceChildren();const option=document.createElement('option');option.value='';option.textContent=text;results.append(option);results.disabled=true;
   }
@@ -74,6 +74,7 @@
    try{const found=await catalogue(select.value,force);if(ticket!==generation)return;items=found;draw()}catch(error){if(ticket!==generation)return;placeholder(key?'Catalogue indisponible':'Configurer Accès YouTube');notice.textContent=error.name==='TimeoutError'?'YouTube ne répond pas. Réessayez avec ↻.':error.message;}
   }
   select.onchange=()=>{search.value='';load()};search.oninput=()=>{if(items.length)draw()};panel.querySelector('[data-refresh]').onclick=()=>load(true);panel.querySelector('[data-settings]').onclick=settings;
-  panels.push({load,notice});load();
- });
+  const entry={load,notice};panels.push(entry);d.disposePicker=()=>{generation++;const at=panels.indexOf(entry);if(at>=0)panels.splice(at,1)};load();
+ };
+ decks.forEach(window.initChannelPicker);
 })();
