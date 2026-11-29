@@ -30,15 +30,14 @@ function applyDeckVolume(d,hasSolo,force=false){
  if(!force&&d.lastVolume===value&&d.lastGroup===d.group)return;
  try{
   d.player.setVolume(value);
-  if(d.sourceType!=='local'){
-   if(value>0&&force)d.player.unMute?.();
-  }
   d.lastVolume=value;d.lastGroup=d.group;paintDeckVolume(d);
  }catch(error){d.lastVolume=null;status(d,'Volume non transmis : relancez la lecture de cette piste.');}
 }
 function startDeck(d){
  if(!d.ready)return;
- applyDeckVolume(d,decks.some(track=>track.solo),true);
+ const hasSolo=decks.some(track=>track.solo);
+ if(d.sourceType!=='local'&&!d.muted&&deckAudioGain(d,hasSolo)*Number(d.volume.value)>=.5)d.player.unMute?.();
+ applyDeckVolume(d,hasSolo,true);
  d.player.playVideo();
 }
 function paintSoundUnlock(d){
