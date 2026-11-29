@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.9
+# MIXTAPE A-B — v0.4.10
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -152,3 +152,7 @@ Lecture individuelle et générale réappliquent le niveau et demandent explicit
 ## v0.4.9 — Séparer lecture et volume
 
 La sortie du muet est demandée uniquement par Lecture / Activer le son, avant le réglage du niveau. Les sliders, le LFO et les événements YouTube envoient uniquement setVolume, jamais unMute.
+
+## v0.4.10 — Transmission et retour du lecteur
+
+Les sliders ne réécrivent plus les pistes inchangées. Les commandes YouTube sont regroupées à 20 Hz, avec application immédiate du zéro. Après stabilisation du geste, une vérification unique du drapeau muet réactive le son si le niveau demandé est positif ; aucune boucle de réessai. Le titre du slider affiche le niveau demandé et le niveau renvoyé par YouTube. Les rappels différés sont invalidés lors des changements de source.
