@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.0
+# MIXTAPE A-B — v0.4.1
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -107,3 +107,7 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Tests : `node tests/local-media.cjs` et vérification de syntaxe des scripts. La projection sur un écran physique et les codecs réels restent à vérifier sur la machine de destination.
 
 - Vitesse et destination X/Y placées sur la ligne de lecture ; boucle et volume sur les lignes suivantes.
+
+### 0.4.1 — 29 novembre 2026
+- Un seul bouton Lecture/Pause par piste et pour le transport général, avec icône suivant l’état réel des lecteurs.
+- En lecture partielle, le bouton général met les pistes en pause ; un nouveau clic lance toutes les pistes prêtes. Arrêt général conservé.
