@@ -53,21 +53,4 @@ window.MixtapeProjection={getStatus:projectionStatus,render(canvas){
  ctx.drawImage(projectionLayers[0],0,0);ctx.globalAlpha=Number($('#cross').value)/100;ctx.drawImage(projectionLayers[1],0,0);ctx.globalAlpha=1;
 }};
 window.addEventListener('beforeunload',()=>{try{if(projectionWindow&&!projectionWindow.closed)projectionWindow.close()}catch{}});
-// Actual summed audio from the local-media group buses, after all gain controls.
-const meters=document.createElement('section');meters.className='sum-meters';meters.innerHTML='<strong>Niveaux audio locaux</strong><div class="meter-pair"></div><small>YouTube non mesuré · crêtes dBFS</small><small id=meters-notice></small>';
-$('.crossfade-lfo').after(meters);
-const meterNodes={};
-for(const group of ['X','Y']){const node=document.createElement('div');node.className='sum-meter';node.innerHTML='<span class="meter-name"></span><div class="meter-well" role="meter" aria-valuemin="-60" aria-valuemax="0"><i></i></div><output>−∞</output>';node.querySelector('.meter-name').textContent=group;node.querySelector('[role=meter]').setAttribute('aria-label','Crête des vidéos locales du groupe '+group);meters.querySelector('.meter-pair').append(node);meterNodes[group]={node,well:node.querySelector('.meter-well'),bar:node.querySelector('i'),out:node.querySelector('output'),samples:new Float32Array(2048)}}
-let lastMeterTime=0;
-function meterFrame(now){
- if(now-lastMeterTime>=66){lastMeterTime=now;updateProjectionOptions();
- const localReady=decks.filter(d=>d.sourceType==='local'&&d.ready);
- $('#meters-notice').textContent=!localReady.length?'Chargez une vidéo locale pour mesurer le son.':localAudio?.context.state!=='running'?'Cliquez sur Lecture pour activer l’audio local.':!localReady.some(d=>d.group==='X'||d.group==='Y')?'Affectez une piste locale à X ou Y pour mesurer sa somme.':'';
- for(const group of ['X','Y']){const meter=meterNodes[group];let peak=0;
- if(localAudio&&localAudio.context.state==='running'){localAudio.buses[group].getFloatTimeDomainData(meter.samples);for(const sample of meter.samples)peak=Math.max(peak,Math.abs(sample))}
- const db=peak>0?20*Math.log10(peak):-Infinity,level=Math.max(0,Math.min(1,(db+60)/60));
- meter.bar.style.transform='scaleY('+level+')';meter.out.textContent=decks.some(d=>d.sourceType==='local'&&d.ready&&d.group===group)?(db>-60?db.toFixed(1):'−∞'):'—';meter.well.setAttribute('aria-valuenow',String(Math.max(-60,Math.min(0,db))));meter.node.classList.toggle('over',db>=0);
- const members=decks.filter(d=>d.group===group).map(d=>d.letter).join('');meter.node.querySelector('.meter-name').textContent=group+' · '+(members||'—');
- }}requestAnimationFrame(meterFrame);
-}
-updateProjectionOptions();requestAnimationFrame(meterFrame);
+updateProjectionOptions();setInterval(updateProjectionOptions,1000);
