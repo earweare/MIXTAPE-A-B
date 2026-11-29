@@ -38,10 +38,12 @@ function removeDeck(save=true){
  if(d.player){d.player.destroy();d.player=null}if(d.disposePicker)d.disposePicker();d.root.remove();updateDeckCount();updateTransport();if(save)mix();
 }
 function updateDeckCount(){
+ document.querySelector('.workspace').dataset.count=decks.length;
  const label=$('#deck-count');if(label)label.textContent=decks.map(d=>d.letter).join(' · ');
  if($('#add-deck'))$('#add-deck').disabled=decks.length>=MAX_DECKS;
  if($('#remove-deck'))$('#remove-deck').disabled=decks.length<=2;
 }
+document.querySelector('main').insertBefore(document.querySelector('.mixer'),document.querySelector('footer'));
 const initialCount=Array.isArray(saved.decks)?Math.max(2,Math.min(MAX_DECKS,saved.decks.length)):2;
 for(let i=0;i<initialCount;i++)addDeck(saved.decks?.[i],true);
 $('#add-deck').onclick=()=>{addDeck();mix()};$('#remove-deck').onclick=()=>removeDeck();
