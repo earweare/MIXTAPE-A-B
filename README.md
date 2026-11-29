@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.3
+# MIXTAPE A-B — v0.4.4
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -122,3 +122,8 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Mode Mix local : somme de toutes les pistes locales X/Y/indépendantes après leurs gains, crossfade, Solo/Mute et master. YouTube exclu.
 - Mode Retour audio : autoriser les entrées, puis sélectionner un retour/loopback stéréo recevant la sortie du navigateur. Mesure YouTube et autres sources présentes dans ce retour ; ce n’est pas une capture automatique du son système. Aucun signal capturé n’est renvoyé aux haut-parleurs, enregistré ou envoyé sur le réseau.
 - Deux tableaux réutilisés, mise à jour à 20 Hz ; aucune duplication des lecteurs.
+
+### 0.4.4 — 29 novembre 2026
+- Son indépendant du crossfade vidéo et du LFO par défaut : volumes, Solo/Mute et master restent actifs.
+- Option Lier le son au crossfade mémorisée dans les mixtapes et la session.
+- Vumètre et accès aux entrées audio retirés de l’interface.
