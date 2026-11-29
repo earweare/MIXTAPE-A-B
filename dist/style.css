@@ -91,3 +91,5 @@ main{grid-template-rows:minmax(0,1fr)}
 @container(max-width:260px){.transport-loop-row .controls{gap:2px}.transport-loop-row .controls button{min-width:21px;padding:2px;height:26px}.transport-loop-row .controls .play{min-width:23px}.controls .speed{flex:0 1 48px}.controls .deck-routing{flex:0 1 65px}.controls .speed select,.controls .deck-routing select{height:26px;font-size:11px}.volume-speed .volume label{display:block}}
 
 .transport-loop-row .controls .play.is-playing::after{content:'Ⅱ'}
+
+.track-switches{display:flex;gap:4px;margin-left:auto;flex:none}.track-switches button{font-size:12px;padding:4px 6px;height:28px}.track-switches .solo-button[aria-pressed=true]{color:#111;background:var(--accent);border-color:var(--accent)}.track-switches .mute-button[aria-pressed=true]{color:#fff;background:#983b3b;border-color:#d56e6e}.deck.track-muted .volume output{color:#ed9696}.deck.solo-excluded .badge{opacity:.45}.deck-top .deck-head{flex:1;min-width:0}.deck-top{flex-wrap:wrap}.deck-top .playlist-title{flex-basis:100%}
