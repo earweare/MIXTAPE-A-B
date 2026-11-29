@@ -42,27 +42,30 @@
  function settings(){keyInput.value=key;dialog.showModal();}
  decks.forEach((d,index)=>{
   const panel=document.createElement('section');panel.className='channel-picker';panel.setAttribute('aria-label','Playlists de la platine '+d.letter);
-  panel.innerHTML='<div class="channel-picker-top"><label>Chaîne<select aria-label="Chaîne de la platine '+d.letter+'"></select></label><button type="button" data-refresh title="Actualiser les playlists" aria-label="Actualiser les playlists '+d.letter+'">↻</button><button type="button" data-settings title="Configurer l’accès YouTube">Accès YouTube</button></div><input type="search" placeholder="Rechercher une playlist…" aria-label="Rechercher une playlist pour '+d.letter+'"><div class="channel-notice" role="status" aria-live="polite"></div><div class="channel-results"></div>';
+  panel.innerHTML='<div class="channel-picker-top"><label>Chaîne<select aria-label="Chaîne de la platine '+d.letter+'"></select></label><button type="button" data-refresh title="Actualiser les playlists" aria-label="Actualiser les playlists '+d.letter+'">↻</button><button type="button" data-settings title="Configurer l’accès YouTube">Accès YouTube</button></div><input type="search" placeholder="Rechercher une playlist…" aria-label="Rechercher une playlist pour '+d.letter+'"><div class="channel-notice" role="status" aria-live="polite"></div><label class="playlist-menu-label">Playlist<select class="channel-results" aria-label="Playlist de la platine '+d.letter+'" disabled></select></label>';
   d.root.querySelector('.deck-top').after(panel);
   const select=panel.querySelector('select'),search=panel.querySelector('input'),notice=panel.querySelector('.channel-notice'),results=panel.querySelector('.channel-results');
   channels.forEach(handle=>{const option=document.createElement('option');option.value=handle;option.textContent=handle;select.append(option)});
   select.value=channels[index];let items=[],generation=0;
-  function draw(){
-   results.replaceChildren();const query=search.value.trim().toLocaleLowerCase('fr');const visible=items.filter(p=>p.title.toLocaleLowerCase('fr').includes(query));
-   notice.textContent=items.length?(visible.length+' / '+items.length+' playlists · choisir pour charger sur '+d.letter):'Aucune playlist publique trouvée.';
-   visible.forEach(p=>{
-    const button=document.createElement('button');button.type='button';button.className='channel-playlist';button.dataset.playlist=p.id;button.setAttribute('aria-pressed',String(d.list===p.id));
-    if(p.image){const img=document.createElement('img');img.src=p.image;img.alt='';img.loading='lazy';button.append(img)}
-    const text=document.createElement('span'),title=document.createElement('strong'),count=document.createElement('small');title.textContent=p.title;count.textContent=p.count+' vidéos';text.append(title,count);button.append(text);
-    button.onclick=()=>{
-     const form=d.root.querySelector('.urlform');form.querySelector('input').value='https://www.youtube.com/playlist?list='+encodeURIComponent(p.id);form.requestSubmit();
-     draw();notice.textContent='Playlist sélectionnée sur '+d.letter+' : '+p.title;
-    };results.append(button);
-   });
+  function placeholder(text){
+   results.replaceChildren();const option=document.createElement('option');option.value='';option.textContent=text;results.append(option);results.disabled=true;
   }
+  function draw(){
+   const query=search.value.trim().toLocaleLowerCase('fr');const visible=items.filter(p=>p.title.toLocaleLowerCase('fr').includes(query));
+   placeholder(visible.length?'Choisir une playlist…':'Aucune playlist disponible');
+   visible.forEach(p=>{const option=document.createElement('option');option.value=p.id;option.textContent=p.title+' · '+p.count+' vidéos';results.append(option)});
+   results.disabled=!visible.length;
+   results.value=visible.some(p=>p.id===d.list)?d.list:'';
+   notice.textContent=items.length?(visible.length+' / '+items.length+' playlists · sélection pour charger sur '+d.letter):'Aucune playlist publique trouvée.';
+  }
+  results.onchange=()=>{
+   const p=items.find(p=>p.id===results.value);if(!p)return;
+   const form=d.root.querySelector('.urlform');form.querySelector('input').value='https://www.youtube.com/playlist?list='+encodeURIComponent(p.id);form.requestSubmit();
+   notice.textContent='Playlist sélectionnée sur '+d.letter+' : '+p.title;
+  };
   async function load(force=false){
-   const ticket=++generation;items=[];results.replaceChildren();notice.textContent='Chargement des playlists…';
-   try{const found=await catalogue(select.value,force);if(ticket!==generation)return;items=found;draw()}catch(error){if(ticket===generation)notice.textContent=error.name==='TimeoutError'?'YouTube ne répond pas. Réessayez avec ↻.':error.message;}
+   const ticket=++generation;items=[];placeholder('Chargement…');notice.textContent='Chargement des playlists…';
+   try{const found=await catalogue(select.value,force);if(ticket!==generation)return;items=found;draw()}catch(error){if(ticket!==generation)return;placeholder(key?'Catalogue indisponible':'Configurer Accès YouTube');notice.textContent=error.name==='TimeoutError'?'YouTube ne répond pas. Réessayez avec ↻.':error.message;}
   }
   select.onchange=()=>{search.value='';load()};search.oninput=()=>{if(items.length)draw()};panel.querySelector('[data-refresh]').onclick=()=>load(true);panel.querySelector('[data-settings]').onclick=settings;
   panels.push({load,notice});load();
