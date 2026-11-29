@@ -40,3 +40,9 @@ Les deux lecteurs définissent `referrerpolicy="strict-origin-when-cross-origin"
 Ne pas ouvrir `dist/index.html` directement en `file://` : utiliser le serveur local décrit ci-dessus ou le site HTTPS. Si l’erreur 153 persiste sur le site, ouvrir son adresse directement dans un onglet et vérifier si une extension ou une politique de confidentialité supprime le référent. Le paramètre `origin` ne remplace pas l’en-tête HTTP `Referer`.
 
 Les modifications du dépôt ne mettent pas automatiquement à jour la version sur chatgpt.site : celle-ci doit être republiée séparément.
+
+## Choisir une playlist dans A ou B
+
+Chaque platine intègre son propre sélecteur entre `@multiplelayer` et `@dsf-xr5tv`, une recherche et une liste de playlists publiques. Cliquer une playlist la charge sur cette platine sans lancer automatiquement la lecture et sans modifier l’autre. Le champ de lien manuel reste disponible.
+
+Configuration initiale : créer une clé dans Google Cloud, activer **YouTube Data API v3**, puis saisir la clé dans **Accès YouTube** sur une platine. La même clé sert aux deux catalogues et reste dans le localStorage de ce navigateur ; elle n’est pas incluse dans les mixtapes ni dans le dépôt. Restreindre la clé à YouTube Data API v3 et aux référents utilisés (par exemple `http://localhost:8000/*`). Les playlists privées et les playlists simplement enregistrées depuis une autre chaîne ne sont pas listées. Toutes les pages du catalogue sont chargées ; ↻ permet son actualisation.
