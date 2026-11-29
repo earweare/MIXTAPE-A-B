@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.3.3
+# MIXTAPE A-B — v0.4.0
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -95,3 +95,15 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Quatre tranches verticales par défaut : A+B à gauche (X), C+D à droite (Y).
 - Crossfade, volume général, transport et LFO dans une colonne centrale.
 - La disposition est mise à jour sans déplacer les iframes, pour préserver la lecture.
+
+### 0.4.0 — 29 novembre 2026
+- Collections de vidéos locales par piste (sélection multiple), lecture/pause, navigation, vitesse, position et boucles.
+- Audio local via Web Audio : gains lissés, crossfade X/Y et volume général ; deux mesures de crête des sommes X/Y sous le LFO. YouTube n’est pas inclus dans ces mesures.
+- Fenêtre de projection séparée : fondu entre les mosaïques X/Y, mosaïque de toutes les sources locales, ou piste unique. Le fondu vidéo suit le crossfade et son LFO. Noir affecte seulement l’image.
+- La projection dessine les mêmes éléments vidéo que la régie : aucun second lecteur et aucun doublage audio. Conserver la régie ouverte. Déplacer la fenêtre sur l’écran externe puis cliquer sur Plein écran. Échap pour quitter le plein écran.
+- Les vidéos YouTube restent utilisables dans le mix audio mais ne sont pas incluses dans la projection. Une piste locale en pause garde sa dernière image.
+- Les fichiers restent dans la session du navigateur, sans téléversement. Les mixtapes conservent leurs noms/réglages ; après rechargement, resélectionner les fichiers dans leur ordre initial. Une source manquante reste en attente, sans substitution par YouTube.
+- Formats conseillés : MP4 H.264/AAC ou WebM selon les codecs du navigateur. Sortie plafonnée à 1920×1080. La fluidité dépend du nombre de vidéos, de leur résolution et du matériel.
+- Tests : `node tests/local-media.cjs` et vérification de syntaxe des scripts. La projection sur un écran physique et les codecs réels restent à vérifier sur la machine de destination.
+
+- Vitesse et destination X/Y placées sur la ligne de lecture ; boucle et volume sur les lignes suivantes.
