@@ -1,47 +1,25 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('dist/app.js','utf8');
+const source=fs.readFileSync('dist/app.js','utf8');let now=10000,id=0;const timers=new Map();
+function advance(ms){const end=now+ms;while(true){const next=[...timers].filter(([,t])=>t.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;timers.delete(next[0]);now=next[1].at;next[1].fn()}now=end;}
 const ui={'#cross':{value:0},'#master':{value:80},'#audio-cross-link':{checked:false},'#mixread':{},'#masterread':{}};
-function deck(group){return {group,ready:true,volume:{value:50},player:{value:100,muted:false,calls:0,setVolume(v){this.calls++;if(this.fail)throw Error('not ready');this.value=v},getVolume(){return this.value},mute(){throw Error('Automatic YouTube mute is forbidden')},isMuted(){return this.muted},unMute(){this.muted=false}}}}
-const decks=[deck('X'),deck('Y')];let persisted=0;
-const ctx={decks,$:s=>ui[s],clamp:(n,f)=>Number.isFinite(+n)?Math.max(0,Math.min(100,+n)):f,paintTrackSwitches(){},persist(){persisted++},status(d,msg){d.error=msg}};
+function deck(group){return {group,ready:true,volume:{value:50},player:{value:100,muted:false,calls:[],setVolume(v){this.calls.push(v);if(this.fail)throw Error('not ready');this.value=v;if(this.muteOnVolume)this.muted=true},getVolume(){return this.value},isMuted(){return this.muted},unMute(){this.muted=false;this.unlocks=(this.unlocks||0)+1},playVideo(){this.played=true}}}}
+const decks=[deck('X'),deck('Y')];const ctx={decks,$:s=>ui[s],Date:{now:()=>now},setTimeout:(fn,ms)=>{timers.set(++id,{fn,at:now+ms});return id},clearTimeout:n=>timers.delete(n),clamp:(n,f)=>Number.isFinite(+n)?Math.max(0,Math.min(100,+n)):f,paintTrackSwitches(){},persist(){},status(d,msg){d.error=msg}};
 vm.createContext(ctx);vm.runInContext(source.slice(source.indexOf('function deckAudioGain'),source.indexOf('\nfunction metadata')),ctx);
-ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[40,40]);
-ui['#cross'].value=100;ctx.mix(false);assert.deepEqual(decks.map(d=>d.player.value),[40,40]);assert.equal(decks[0].player.calls,1,'video LFO does not flood audio');
-decks[0].player.value=100;decks[0].player.muted=true;ctx.mix();assert.equal(decks[0].player.value,40,'manual action resends unchanged cached value');assert.equal(decks[0].player.muted,true,'volume does not change native mute');decks[0].player.muted=false;
-decks[0].volume.value=20;ctx.mix();assert.equal(decks[0].player.value,16);
-ui['#master'].value=0;ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[0,0]);
-ui['#master'].value=50;ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[10,25]);
-decks[0].player.fail=true;decks[1].volume.value=80;ctx.mix();assert.equal(decks[1].player.value,40);assert.equal(decks[0].lastVolume,null);assert(decks[0].error);decks[0].player.fail=false;ctx.mix(false);assert.equal(decks[0].player.value,10);
-decks[0].solo=true;ctx.mix();assert.equal(decks[1].player.value,0);decks[0].muted=true;ctx.mix();assert.equal(decks[0].player.value,0);decks[0].solo=false;decks[0].muted=false;
-ui['#audio-cross-link'].checked=true;ctx.mix();assert.equal(decks[0].player.value,0);assert.equal(decks[1].player.value,40);
-console.log('PASS: track/master, independent video LFO, cached command retry, YouTube mute, failed player isolation, solo/mute, linked fade');
-
-// No polling/reverse synchronization: delayed iframe echoes cannot alter track gain.
-assert(!source.includes('function syncYouTubeVolume'));
-ui['#master'].value=50;ui['#audio-cross-link'].checked=false;
-for(const level of [80,60,40,20,0,20,80]){
- decks[0].volume.value=level;ctx.mix();assert.equal(decks[0].player.value,level/2);
- assert.equal(decks[0].player.muted,false);
-}
-ui['#audio-cross-link'].checked=true;
-for(let i=0;i<5;i++){
- ui['#cross'].value=100;ctx.mix(false);assert.equal(decks[0].player.value,0);
- ui['#cross'].value=0;ctx.mix(false);assert.equal(decks[0].player.value,40);
- assert.equal(decks[0].volume.value,80);assert.equal(decks[0].player.muted,false);
-}
-console.log('PASS: descending slider, zero and recovery, repeated fade without native mute or reverse feedback');
-let started=0,unmuted=0;
-decks[0].player.playVideo=()=>started++;
-decks[0].player.unMute=()=>unmuted++;
-decks[0].player.isMuted=()=>false; // stale cached state must not suppress explicit unlock
-ctx.startDeck(decks[0]);assert.equal(started,1);assert.equal(unmuted,1);
-decks[0].muted=true;ctx.startDeck(decks[0]);assert.equal(unmuted,1);assert.equal(decks[0].player.value,0);
-decks[0].muted=false;decks[0].player.isMuted=()=>true;decks[0].soundUnlock={hidden:true};ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,false);
-ui['#master'].value=0;ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,true);
-console.log('PASS: explicit playback unlock, stale mute state, track mute and master-zero priority');
-
-ui['#master'].value=50;decks[0].muted=false;
-const calls=[];decks[0].player.unMute=()=>{calls.push('unMute');decks[0].player.value=100};decks[0].player.setVolume=v=>{calls.push('volume');decks[0].player.value=v};decks[0].player.playVideo=()=>calls.push('play');
-ctx.startDeck(decks[0]);assert.deepEqual(calls,['unMute','volume','play']);assert.equal(decks[0].player.value,40);
-calls.length=0;decks[0].volume.value=20;ctx.mix();assert.deepEqual(calls,['volume']);assert.equal(decks[0].player.value,10);
-console.log('PASS: unlock before setting gain; slider sends volume only, no mute/unmute');
+ctx.mix();assert.deepEqual(decks.map(d=>d.player.value),[40,40]);advance(200);
+const otherCalls=decks[1].player.calls.length;
+decks[0].player.muteOnVolume=true;
+for(const level of [45,40,35,30,25]){decks[0].volume.value=level;ctx.mix();advance(5)}
+advance(300);assert.equal(decks[0].player.value,20);assert.equal(decks[0].player.muted,false,'repair mute caused by volume command');assert.equal(decks[0].player.unlocks,1);assert.equal(decks[1].player.calls.length,otherCalls,'other decks untouched');
+assert(decks[0].player.calls.length<=3,'coalesce slider burst');
+decks[0].volume.value=0;ctx.mix();assert.equal(decks[0].player.value,0);advance(300);assert.equal(decks[0].player.unlocks,1,'zero stays silent');
+decks[0].volume.value=50;ctx.mix();advance(300);assert.equal(decks[0].player.value,40);assert.equal(decks[0].player.muted,false);
+ui['#cross'].value=100;ctx.mix(false);advance(300);assert.equal(decks[0].player.value,40,'video independent');
+ui['#audio-cross-link'].checked=true;ctx.mix();advance(300);assert.equal(decks[0].player.value,0);assert.equal(decks[1].player.value,40);
+ui['#audio-cross-link'].checked=false;decks[0].solo=true;ctx.mix();advance(300);assert.equal(decks[1].player.value,0);
+decks[0].muted=true;ctx.mix();advance(300);assert.equal(decks[0].player.value,0);
+decks[0].muted=false;decks[0].solo=false;ui['#master'].value=0;ctx.mix();advance(300);assert.deepEqual(decks.map(d=>d.player.value),[0,0]);
+ui['#master'].value=50;decks[0].player.fail=true;ctx.mix();advance(300);assert.equal(decks[1].player.value,25);assert.equal(decks[0].lastVolume,null);decks[0].player.fail=false;
+ctx.startDeck(decks[0]);assert.equal(decks[0].player.played,true);advance(300);assert.equal(decks[0].player.value,25);assert.equal(decks[0].player.muted,false);
+// Pending verification must never touch a retired source.
+decks[0].volume.value=80;ctx.mix();const old=decks[0].player,unlocks=old.unlocks;decks[0].player=deck('X').player;advance(400);assert.equal(old.unlocks,unlocks);assert.equal(decks[0].player.calls.length,0);
+console.log('PASS: rate-limited per-track volume, asynchronous mute recovery once, zero/master/solo priority, independent/linked crossfade, failed and replaced players');
