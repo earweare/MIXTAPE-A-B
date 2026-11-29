@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.2.2
+# MIXTAPE A-B — v0.2.3
 
 Station de mixage de deux playlists YouTube, par DSF.
 
@@ -67,3 +67,8 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 ### 0.2.2 — 29 novembre 2026
 - Lecture, navigation et boucle regroupées sur une ligne compacte.
 - Volume et vitesse restent ensemble en dessous ; retour à deux lignes sur les très petites platines.
+
+### 0.2.3 — 29 novembre 2026
+- Le panneau Playlists est escamotable indépendamment dans A et B.
+- Replié au premier lancement ; état ouvert/fermé mémorisé par platine dans le navigateur.
+- Masquer le panneau conserve la sélection et la lecture.
