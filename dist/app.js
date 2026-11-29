@@ -5,7 +5,7 @@ let saved={};try{saved=JSON.parse(localStorage.getItem('interval-v1'))||{}}catch
 const $=s=>document.querySelector(s), decks=[], titles=new Map(), pending=new Set();let metadataQueue=[],activeRequests=0;
 const clamp=(x,def)=>Number.isFinite(Number(x))?Math.max(0,Math.min(100,Number(x))):def;
 $('#cross').value=clamp(saved.cross??50,50);$('#master').value=clamp(saved.master??80,80);
-function persist(){try{localStorage.setItem('interval-v1',JSON.stringify({cross:+$('#cross').value,master:+$('#master').value,decks:decks.map(d=>({list:d.list,video:d.video,index:d.ready?Math.max(0,d.player.getPlaylistIndex()):d.index,group:d.group,volume:+d.volume.value}))}))}catch{}}
+function persist(){try{localStorage.setItem('interval-v1',JSON.stringify({layoutVersion:3,cross:+$('#cross').value,master:+$('#master').value,decks:decks.map(d=>({list:d.list,video:d.video,index:d.ready?Math.max(0,d.player.getPlaylistIndex()):d.index,group:d.group,volume:+d.volume.value}))}))}catch{}}
 function status(d,s){d.status.textContent=s}
 function mix(save=true){let x=+$('#cross').value/100,m=+$('#master').value/100;const gains=[Math.cos(x*Math.PI/2),Math.sin(x*Math.PI/2)];decks.forEach((d,i)=>{if(d.ready)d.player.setVolume(Math.round((d.group==='X'?gains[0]:d.group==='Y'?gains[1]:1)*m*d.volume.value))});$('#mixread').textContent=`X ${Math.round(gains[0]*100)}% · Y ${Math.round(gains[1]*100)}%`;$('#masterread').textContent=Math.round(m*100)+'%';if(save)persist()}
 function metadata(id){if(titles.has(id)||pending.has(id))return;pending.add(id);metadataQueue.push(id);pump()}
@@ -38,14 +38,16 @@ function removeDeck(save=true){
  if(d.player){d.player.destroy();d.player=null}if(d.disposePicker)d.disposePicker();d.root.remove();updateDeckCount();updateTransport();if(save)mix();
 }
 function updateDeckCount(){
- document.querySelector('.workspace').dataset.count=decks.length;
+ const workspace=document.querySelector('.workspace');workspace.dataset.count=decks.length;
+ const split=Math.ceil(decks.length/2),right=decks.length-split;workspace.style.gridTemplateColumns=`repeat(${split},minmax(0,${right||1}fr)) var(--mixer-width,220px) repeat(${right},minmax(0,${split}fr))`;decks.forEach((d,i)=>{d.root.style.gridColumn=String(i<split?i+1:i+2);d.root.style.gridRow='1'});document.querySelector('.mixer').style.gridColumn=String(split+1);
  const label=$('#deck-count');if(label)label.textContent=decks.map(d=>d.letter).join(' · ');
  if($('#add-deck'))$('#add-deck').disabled=decks.length>=MAX_DECKS;
  if($('#remove-deck'))$('#remove-deck').disabled=decks.length<=2;
 }
-document.querySelector('main').insertBefore(document.querySelector('.mixer'),document.querySelector('footer'));
-const initialCount=Array.isArray(saved.decks)?Math.max(2,Math.min(MAX_DECKS,saved.decks.length)):2;
-for(let i=0;i<initialCount;i++)addDeck(saved.decks?.[i],true);
+const workspace=document.querySelector('.workspace');
+
+const initialCount=saved.layoutVersion===3&&Array.isArray(saved.decks)?Math.max(2,Math.min(MAX_DECKS,saved.decks.length)):4;
+for(let i=0;i<initialCount;i++){const config={...(saved.decks?.[i]||defaults[i%2])};if(saved.layoutVersion!==3)config.group=i<2?'X':'Y';addDeck(config,true);}
 $('#add-deck').onclick=()=>{addDeck();mix()};$('#remove-deck').onclick=()=>removeDeck();
 function updateTransport(){
  const ready=decks.every(d=>d.ready);
