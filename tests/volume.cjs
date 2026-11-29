@@ -23,3 +23,11 @@ ctx.startDeck(decks[0]);assert.equal(decks[0].player.played,true);advance(300);a
 // Pending verification must never touch a retired source.
 decks[0].volume.value=80;ctx.mix();const old=decks[0].player,unlocks=old.unlocks;decks[0].player=deck('X').player;advance(400);assert.equal(old.unlocks,unlocks);assert.equal(decks[0].player.calls.length,0);
 console.log('PASS: rate-limited per-track volume, asynchronous mute recovery once, zero/master/solo priority, independent/linked crossfade, failed and replaced players');
+// Every ready track starts with sound enabled, without autoplay.
+for(const group of ['X','X','Y']){
+ const d=deck(group);d.player.muted=true;ctx.prepareDeckAudio(d);
+ assert.equal(d.player.muted,false);assert.equal(d.player.value,25);assert.equal(d.player.played,undefined);
+}
+const silent=deck('X');silent.muted=true;silent.player.muted=true;ctx.prepareDeckAudio(silent);assert.equal(silent.player.muted,true);assert.equal(silent.player.value,0);
+assert(source.includes("prepareDeckAudio(d);mix();sync(d)"));
+console.log('PASS: ready tracks 1/2/3 explicitly unmuted without autoplay; intentional Mute preserved');
