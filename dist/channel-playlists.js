@@ -41,8 +41,14 @@
  dialog.querySelector('form').onsubmit=e=>{e.preventDefault();key=keyInput.value.trim();cache.clear();let stored=true;try{if(key)localStorage.setItem('mixtape-youtube-key',key);else localStorage.removeItem('mixtape-youtube-key')}catch{stored=false}dialog.close();panels.forEach(p=>{p.load();if(!stored)p.notice.textContent='Clé utilisable pour cette session uniquement : stockage du navigateur indisponible.';});};
  function settings(){keyInput.value=key;dialog.showModal();}
  decks.forEach((d,index)=>{
-  const panel=document.createElement('section');panel.className='channel-picker';panel.setAttribute('aria-label','Playlists de la platine '+d.letter);
+  const panel=document.createElement('details');panel.className='channel-picker';panel.setAttribute('aria-label','Playlists de la platine '+d.letter);
   panel.innerHTML='<div class="channel-picker-top"><label>Chaîne<select aria-label="Chaîne de la platine '+d.letter+'"></select></label><button type="button" data-refresh title="Actualiser les playlists" aria-label="Actualiser les playlists '+d.letter+'">↻</button><button type="button" data-settings title="Configurer l’accès YouTube">Accès YouTube</button></div><input type="search" placeholder="Rechercher une playlist…" aria-label="Rechercher une playlist pour '+d.letter+'"><div class="channel-notice" role="status" aria-live="polite"></div><label class="playlist-menu-label">Playlist<select class="channel-results" aria-label="Playlist de la platine '+d.letter+'" disabled></select></label>';
+  const body=document.createElement('div');body.className='channel-picker-body';body.append(...panel.childNodes);
+  const summary=document.createElement('summary');summary.textContent='Playlists';summary.setAttribute('aria-label','Afficher ou masquer les playlists de la platine '+d.letter);
+  panel.append(summary,body);
+  const foldKey='mixtape-playlists-open-'+d.letter;
+  try{panel.open=localStorage.getItem(foldKey)==='true'}catch{}
+  panel.addEventListener('toggle',()=>{try{localStorage.setItem(foldKey,String(panel.open))}catch{}});
   d.root.querySelector('.deck-top').after(panel);
   const select=panel.querySelector('select'),search=panel.querySelector('input'),notice=panel.querySelector('.channel-notice'),results=panel.querySelector('.channel-results');
   channels.forEach(handle=>{const option=document.createElement('option');option.value=handle;option.textContent=handle;select.append(option)});
