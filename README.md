@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.1
+# MIXTAPE A-B — v0.4.2
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -111,3 +111,8 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 ### 0.4.1 — 29 novembre 2026
 - Un seul bouton Lecture/Pause par piste et pour le transport général, avec icône suivant l’état réel des lecteurs.
 - En lecture partielle, le bouton général met les pistes en pause ; un nouveau clic lance toutes les pistes prêtes. Arrêt général conservé.
+
+### 0.4.2 — 29 novembre 2026
+- Solo et Mute en haut de chaque piste, pour YouTube et les fichiers locaux. Plusieurs solos se cumulent ; Mute garde la priorité. Ces commandes affectent le son, sans arrêter les lecteurs ni masquer la projection.
+- États Solo/Mute mémorisés dans la session et les mixtapes.
+- Messages explicites pour les vumètres sans audio local et les sorties vidéo sans source compatible.
