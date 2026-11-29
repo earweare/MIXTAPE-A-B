@@ -1,7 +1,7 @@
 // Run with Node and Playwright installed. Uses mocked YouTube responses.
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),assert=require('assert');
 (async()=>{
- const server=http.createServer((req,res)=>{const p='dist'+(req.url==='/'?'/index.html':req.url);try{res.setHeader('Content-Type',p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(p))}catch{res.statusCode=404;res.end()}}).listen(8765,'127.0.0.1');
+ const server=http.createServer((req,res)=>{const pathname=new URL(req.url,'http://localhost').pathname;const p='dist'+(pathname==='/'?'/index.html':pathname);try{res.setHeader('Content-Type',p.endsWith('.js')?'text/javascript':p.endsWith('.css')?'text/css':'text/html');res.end(fs.readFileSync(p))}catch{res.statusCode=404;res.end()}}).listen(8765,'127.0.0.1');
  let browser;try{
  browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
