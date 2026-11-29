@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.7
+# MIXTAPE A-B — v0.4.8
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -144,3 +144,7 @@ Piste × master × crossfade audio optionnel = niveau transmis à YouTube. Le cu
 Les niveaux nuls sont transmis par setVolume(0), sans activer le bouton muet YouTube. Son état muet ne modifie plus le Mute mémorisé de la piste. Une action manuelle avec un niveau positif rétablit le son ; le LFO ne touche pas à ce bouton.
 
 La synchronisation inverse depuis le curseur YouTube a été retirée : les volumes de MIXTAPE pilotent seuls le niveau, sans interrogation ni correction périodique du lecteur. Utiliser les sliders MIXTAPE pour le mixage.
+
+## v0.4.8 — Lecture avec son
+
+Lecture individuelle et générale réappliquent le niveau et demandent explicitement la sortie du muet YouTube pour les pistes audibles, sans dépendre de son état mis en cache. Un bouton Activer le son apparaît si YouTube reste muet. Aucun réajustement périodique du volume.
