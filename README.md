@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.5
+# MIXTAPE A-B — v0.4.6
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -134,3 +134,7 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Réapplication du niveau au démarrage de la lecture YouTube et gestion de son mode muet interne.
 - Une erreur de volume sur une piste ne bloque plus les autres.
 - Vérification : `node tests/volume.cjs` et `node tests/local-media.cjs` (lecteurs simulés).
+
+## v0.4.6 — Une chaîne de volume commune
+
+Piste × master × crossfade audio optionnel = niveau transmis à YouTube. Le curseur YouTube représente ce résultat, pas un gain supplémentaire. Ses modifications sont reportées sur le volume de piste, dans la limite autorisée par le master. Le master à zéro et les exclusions Solo restent prioritaires. Les réponses asynchrones des lecteurs sont attendues avant de traiter une modification native.
