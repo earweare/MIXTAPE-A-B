@@ -31,10 +31,21 @@ function applyDeckVolume(d,hasSolo,force=false){
  try{
   d.player.setVolume(value);
   if(d.sourceType!=='local'){
-   if(value>0&&force&&d.player.isMuted?.())d.player.unMute?.();
+   if(value>0&&force)d.player.unMute?.();
   }
   d.lastVolume=value;d.lastGroup=d.group;paintDeckVolume(d);
  }catch(error){d.lastVolume=null;status(d,'Volume non transmis : relancez la lecture de cette piste.');}
+}
+function startDeck(d){
+ if(!d.ready)return;
+ applyDeckVolume(d,decks.some(track=>track.solo),true);
+ d.player.playVideo();
+}
+function paintSoundUnlock(d){
+ if(!d.soundUnlock)return;
+ let blocked=false;
+ try{blocked=d.ready&&d.sourceType!=='local'&&!d.muted&&deckAudioGain(d,decks.some(t=>t.solo))*Number(d.volume.value)>=.5&&d.player.isMuted?.();}catch{}
+ d.soundUnlock.hidden=!blocked;
 }
 function mix(save=true){
  const hasSolo=decks.some(d=>d.solo),x=+$('#cross').value/100,m=+$('#master').value/100;
@@ -58,12 +69,13 @@ function addDeck(config=null,boot=false){
 root.innerHTML=`<div class="deck-top"><div class="deck-head"><span class="badge">${letter}</span><div><h2>Playlist ${letter}</h2><div class="sub">PLATINE ${String(i+1).padStart(2,'0')}</div></div><a class="external" target="_blank" rel="noopener" aria-label="Ouvrir la playlist ${letter} sur YouTube">↗</a></div><span class="playlist-title" title="Nom de la playlist">Chargement…</span><form class="urlform"><input aria-label="Lien de la playlist ${letter}" type="url" required><button type="submit">Charger</button></form></div><div class="video"><div id="player${letter}"></div></div><div class="status" aria-live="polite">Connexion à YouTube…</div><div class="controls"><button data-action="prev" aria-label="Morceau précédent ${letter}" disabled>⏮</button><button class="play" data-action="play" aria-label="Lecture ${letter}" disabled>▶</button><button data-action="next" aria-label="Morceau suivant ${letter}" disabled>⏭</button></div><div class="volume-speed"><div class="volume"><label for="volume${letter}">Volume</label><input id="volume${letter}" type="range" min="0" max="100" value="85"><output>85%</output></div><div class="speed"><label for="rate${letter}">Vitesse</label><select id="rate${letter}" title="Vitesses disponibles selon la vidéo" disabled><option value="1">1×</option></select></div></div><div class="listhead"><span>COLLECTION ${letter}</span><span class="count">En attente</span></div><div class="tracks"><p class="empty">La liste apparaîtra dès que le lecteur YouTube l’aura chargée. Si nécessaire, lancez la lecture dans la vidéo.</p></div>`;
 const d={...initial,letter,root,ids:[],ready:false,volume:root.querySelector('input[type=range]'),rate:root.querySelector('select'),status:root.querySelector('.status'),tracks:root.querySelector('.tracks'),count:root.querySelector('.count')};decks.push(d);d.muted=config?.muted===true;d.solo=config?.solo===true;d.group=['X','Y','I'].includes(config?.group)?config.group:(i===0?'X':i===1?'Y':'I');refreshPlaylistTitle(d);d.volume.value=clamp(config?.volume??85,85);d.volume.nextElementSibling.textContent=d.volume.value+'%';const input=root.querySelector('input[type=url]');input.value='https://www.youtube.com/playlist?list='+d.list;root.querySelector('a').href=input.value;
 root.querySelector('form').onsubmit=e=>{e.preventDefault();try{const next=parse(input.value);d.pendingRate=null;resetLoop(d);Object.assign(d,next);refreshPlaylistTitle(d);d.ids=[];d.tracks.replaceChildren();d.count.textContent='Chargement…';root.querySelector('a').href='https://www.youtube.com/playlist?list='+d.list;status(d,'Chargement de la playlist…');reloadDeck(d);persist()}catch(err){status(d,err.message)}};
-d.volume.oninput=d.volume.onchange=()=>{d.volume.nextElementSibling.textContent=d.volume.value+'%';mix()};d.rate.onchange=()=>{if(d.ready)d.player.setPlaybackRate(Number(d.rate.value))};root.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if(!d.ready)return;const action=b.dataset.action;if(action==='play'){if(deckPlaying(d))d.player.pauseVideo();else d.player.playVideo();}if(action==='next'){resetLoop(d);d.player.nextVideo()}if(action==='prev'){resetLoop(d);d.player.previousVideo()}});
+d.volume.oninput=d.volume.onchange=()=>{d.volume.nextElementSibling.textContent=d.volume.value+'%';mix()};d.rate.onchange=()=>{if(d.ready)d.player.setPlaybackRate(Number(d.rate.value))};root.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if(!d.ready)return;const action=b.dataset.action;if(action==='play'){if(deckPlaying(d))d.player.pauseVideo();else startDeck(d);}if(action==='next'){resetLoop(d);d.player.nextVideo()}if(action==='prev'){resetLoop(d);d.player.previousVideo()}});
  const route=document.createElement('label');route.className='deck-routing';route.textContent='Mix ';const group=document.createElement('select');group.setAttribute('aria-label','Groupe de mixage '+letter);
  [['X','X'],['Y','Y'],['I','Indépendant']].forEach(([value,text])=>{const option=document.createElement('option');option.value=value;option.textContent=text;group.append(option)});group.value=d.group;route.append(group);root.querySelector('.volume-speed').append(route);d.groupSelect=group;group.onchange=()=>{d.group=group.value;mix()};
  const switches=document.createElement('div');switches.className='track-switches';
  for(const [key,label] of [['solo','Solo'],['muted','Mute']]){const button=document.createElement('button');button.type='button';button.textContent=label;button.className=key==='solo'?'solo-button':'mute-button';button.setAttribute('aria-label',label+' '+letter);button.title=key==='solo'?'Écouter cette piste en solo (solos cumulables)':'Couper le son de cette piste';button.onclick=()=>{d[key]=!d[key];mix()};switches.append(button);if(key==='solo')d.soloButton=button;else d.muteButton=button;}
  root.querySelector('.deck-head').append(switches);paintTrackSwitches(d);
+ const unlock=document.createElement('button');unlock.type='button';unlock.textContent='Activer le son';unlock.hidden=true;unlock.className='sound-unlock';unlock.setAttribute('aria-label','Activer le son YouTube '+letter);unlock.onclick=()=>startDeck(d);d.soundUnlock=unlock;root.querySelector('.status').after(unlock);
  const transport=root.querySelector('.controls');transport.append(root.querySelector('.speed'),route);route.firstChild.textContent='';d.rate.setAttribute('aria-label','Vitesse de lecture '+letter);
  if(typeof initLoop==='function')initLoop(d);
  if(window.initChannelPicker)window.initChannelPicker(d,i);
@@ -90,10 +102,10 @@ for(let i=0;i<initialCount;i++){const config={...(saved.decks?.[i]||defaults[i%2
 $('#add-deck').onclick=()=>{addDeck();mix()};$('#remove-deck').onclick=()=>removeDeck();
 function deckPlaying(d){return !!(d.ready&&d.player&&[1,3].includes(d.player.getPlayerState()))}
 function paintTransport(){
- decks.forEach(d=>{const playing=deckPlaying(d),button=d.root.querySelector('[data-action=play]');button.classList.toggle('is-playing',playing);button.textContent=playing?'Ⅱ':'▶';button.setAttribute('aria-label',(playing?'Pause ':'Lecture ')+d.letter);button.title=(playing?'Pause ':'Lecture ')+d.letter;});
+ decks.forEach(d=>{paintSoundUnlock(d);const playing=deckPlaying(d),button=d.root.querySelector('[data-action=play]');button.classList.toggle('is-playing',playing);button.textContent=playing?'Ⅱ':'▶';button.setAttribute('aria-label',(playing?'Pause ':'Lecture ')+d.letter);button.title=(playing?'Pause ':'Lecture ')+d.letter;});
  const playing=decks.some(deckPlaying),button=$('#playall');button.setAttribute('aria-label',playing?'Pause générale':'Lecture générale');button.title=playing?'Pause générale':'Lecture générale';button.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zm8 0h4v14h-4z':'M8 5v14l11-7z');
 }
-function toggleAll(){const pause=decks.some(deckPlaying);if(!pause)mix();decks.forEach(d=>{if(d.ready){if(pause)d.player.pauseVideo();else d.player.playVideo()}})}
+function toggleAll(){const pause=decks.some(deckPlaying);if(!pause)mix();decks.forEach(d=>{if(d.ready){if(pause)d.player.pauseVideo();else startDeck(d)}})}
 function updateTransport(){
  paintTransport();
  const ready=decks.every(d=>d.ready);
