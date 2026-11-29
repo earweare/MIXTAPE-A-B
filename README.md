@@ -1,4 +1,4 @@
-# MIXTAPE A-B
+# MIXTAPE A-B — v0.2.0
 
 Station de mixage de deux playlists YouTube, par DSF.
 
@@ -46,3 +46,15 @@ Les modifications du dépôt ne mettent pas automatiquement à jour la version s
 Chaque platine intègre son propre sélecteur entre `@multiplelayer` et `@dsf-xr5tv`, une recherche et une liste de playlists publiques. Cliquer une playlist la charge sur cette platine sans lancer automatiquement la lecture et sans modifier l’autre. Le champ de lien manuel reste disponible.
 
 Configuration initiale : créer une clé dans Google Cloud, activer **YouTube Data API v3**, puis saisir la clé dans **Accès YouTube** sur une platine. La même clé sert aux deux catalogues et reste dans le localStorage de ce navigateur ; elle n’est pas incluse dans les mixtapes ni dans le dépôt. Restreindre la clé à YouTube Data API v3 et aux référents utilisés (par exemple `http://localhost:8000/*`). Les playlists privées et les playlists simplement enregistrées depuis une autre chaîne ne sont pas listées. Toutes les pages du catalogue sont chargées ; ↻ permet son actualisation.
+
+## Versions
+
+La version est affichée en haut de l’application, dans le titre de l’onglet et en pied de page. Chaque livraison incrémentera le numéro : 0.2.1 pour une correction, 0.3.0 pour le prochain ensemble de fonctionnalités. Les liens JavaScript/CSS portent le numéro de version pour éviter de réutiliser les anciens fichiers en cache.
+
+### 0.2.0 — 29 novembre 2026
+- Sélection de chaîne et de playlist directement dans A et B.
+- Recherche, pagination et actualisation du catalogue public (clé YouTube Data API v3 à configurer une fois).
+- Politique de référent explicite et diagnostic de l’erreur 153.
+- Numéro de version visible.
+
+Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAPE-A-B, la branche main, puis Fetch origin et Pull origin. Relancer le serveur local si nécessaire, et recharger la page.
