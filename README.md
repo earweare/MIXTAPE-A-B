@@ -142,3 +142,5 @@ Piste × master × crossfade audio optionnel = niveau transmis à YouTube. Le cu
 ## v0.4.7 — Éviter le muet automatique YouTube
 
 Les niveaux nuls sont transmis par setVolume(0), sans activer le bouton muet YouTube. Son état muet ne modifie plus le Mute mémorisé de la piste. Une action manuelle avec un niveau positif rétablit le son ; le LFO ne touche pas à ce bouton.
+
+La synchronisation inverse depuis le curseur YouTube a été retirée : les volumes de MIXTAPE pilotent seuls le niveau, sans interrogation ni correction périodique du lecteur. Utiliser les sliders MIXTAPE pour le mixage.
