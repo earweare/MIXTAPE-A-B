@@ -1,4 +1,4 @@
-# MIXTAPE A-B
+# MIXTAPE A-B — v0.2.0
 
 Station de mixage de deux playlists YouTube, par DSF.
 
@@ -32,3 +32,29 @@ L’enregistrement d’une mixtape sauvegarde ses réglages, pas un fichier audi
 Source importée depuis la version publiée 15, commit `b88f8c7fa2c10cf0a4ffe4840980c924d161638b`.
 
 DSF©2026
+
+## Erreur YouTube 153
+
+Les deux lecteurs définissent `referrerpolicy="strict-origin-when-cross-origin"` avant leur chargement et transmettent l’origine réelle de la page à l’API. Cette configuration est conservée au changement de playlist et au rappel d’une mixtape.
+
+Ne pas ouvrir `dist/index.html` directement en `file://` : utiliser le serveur local décrit ci-dessus ou le site HTTPS. Si l’erreur 153 persiste sur le site, ouvrir son adresse directement dans un onglet et vérifier si une extension ou une politique de confidentialité supprime le référent. Le paramètre `origin` ne remplace pas l’en-tête HTTP `Referer`.
+
+Les modifications du dépôt ne mettent pas automatiquement à jour la version sur chatgpt.site : celle-ci doit être republiée séparément.
+
+## Choisir une playlist dans A ou B
+
+Chaque platine intègre son propre sélecteur entre `@multiplelayer` et `@dsf-xr5tv`, une recherche et une liste de playlists publiques. Cliquer une playlist la charge sur cette platine sans lancer automatiquement la lecture et sans modifier l’autre. Le champ de lien manuel reste disponible.
+
+Configuration initiale : créer une clé dans Google Cloud, activer **YouTube Data API v3**, puis saisir la clé dans **Accès YouTube** sur une platine. La même clé sert aux deux catalogues et reste dans le localStorage de ce navigateur ; elle n’est pas incluse dans les mixtapes ni dans le dépôt. Restreindre la clé à YouTube Data API v3 et aux référents utilisés (par exemple `http://localhost:8000/*`). Les playlists privées et les playlists simplement enregistrées depuis une autre chaîne ne sont pas listées. Toutes les pages du catalogue sont chargées ; ↻ permet son actualisation.
+
+## Versions
+
+La version est affichée en haut de l’application, dans le titre de l’onglet et en pied de page. Chaque livraison incrémentera le numéro : 0.2.1 pour une correction, 0.3.0 pour le prochain ensemble de fonctionnalités. Les liens JavaScript/CSS portent le numéro de version pour éviter de réutiliser les anciens fichiers en cache.
+
+### 0.2.0 — 29 novembre 2026
+- Sélection de chaîne et de playlist directement dans A et B.
+- Recherche, pagination et actualisation du catalogue public (clé YouTube Data API v3 à configurer une fois).
+- Politique de référent explicite et diagnostic de l’erreur 153.
+- Numéro de version visible.
+
+Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAPE-A-B, la branche main, puis Fetch origin et Pull origin. Relancer le serveur local si nécessaire, et recharger la page.
