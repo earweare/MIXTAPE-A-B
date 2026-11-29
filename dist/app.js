@@ -14,23 +14,50 @@ function paintTrackSwitches(d,hasSolo=decks.some(track=>track.solo)){
  d.soloButton.setAttribute('aria-pressed',String(!!d.solo));d.muteButton.setAttribute('aria-pressed',String(!!d.muted));
  d.root.classList.toggle('track-muted',!!d.muted);d.root.classList.toggle('solo-excluded',hasSolo&&!d.solo);
 }
+function deckAudioGain(d,hasSolo){
+ const x=clamp($('#cross').value,50)/100;
+ const balance=!$('#audio-cross-link').checked||d.group==='I'?1:d.group==='X'?Math.cos(x*Math.PI/2):Math.sin(x*Math.PI/2);
+ return (!hasSolo||d.solo)?clamp($('#master').value,80)/100*balance:0;
+}
+function paintDeckVolume(d){
+ if(d.volume.nextElementSibling)d.volume.nextElementSibling.textContent=d.volume.value+'%';
+ d.volume.title='Volume de piste · sortie après master : '+(d.lastVolume??0)+'%';
+}
 function applyDeckVolume(d,hasSolo,force=false){
  if(!d.ready||!d.player)return;
- const x=clamp($('#cross').value,50)/100,master=clamp($('#master').value,80)/100;
- const audible=!d.muted&&(!hasSolo||d.solo);
- const balance=!$('#audio-cross-link').checked||d.group==='I'?1:d.group==='X'?Math.cos(x*Math.PI/2):Math.sin(x*Math.PI/2);
- const target=(audible?1:0)*balance*master*clamp(d.volume.value,85);
- const value=d.sourceType==='local'?target:Math.round(target);
+ const target=(d.muted?0:deckAudioGain(d,hasSolo))*clamp(d.volume.value,85);
+ const value=d.sourceType==='local'?target:Math.round(target),muted=value===0;
  if(!force&&d.lastVolume===value&&d.lastGroup===d.group)return;
  try{
   d.player.setVolume(value);
-  // YouTube keeps its mute flag separately from its volume setting.
-  if(d.sourceType!=='local'&&value>0&&d.player.isMuted?.())d.player.unMute();
-  d.lastVolume=value;d.lastGroup=d.group;
- }catch(error){
-  d.lastVolume=null;
-  status(d,'Volume non transmis : relancez la lecture de cette piste.');
- }
+  if(d.sourceType!=='local'){
+   if(muted)d.player.mute?.();else d.player.unMute?.();
+   // Wait for the asynchronous player acknowledgement before interpreting its controls.
+   d.audioPending=true;d.audioSentAt=Date.now();d.lastMuted=muted;
+  }
+  d.lastVolume=value;d.lastGroup=d.group;paintDeckVolume(d);
+ }catch(error){d.lastVolume=null;status(d,'Volume non transmis : relancez la lecture de cette piste.');}
+}
+function syncYouTubeVolume(d){
+ if(!d.ready||d.sourceType==='local'||d.lastVolume==null||!d.player?.getVolume)return;
+ try{
+  const actual=d.player.getVolume(),muted=!!d.player.isMuted();
+  if(!Number.isFinite(actual))return;
+  const matches=Math.abs(actual-d.lastVolume)<1&&muted===d.lastMuted;
+  if(d.audioPending){
+   if(matches)d.audioPending=false;
+   else if(Date.now()-d.audioSentAt>1500)applyDeckVolume(d,decks.some(t=>t.solo),true);
+   return;
+  }
+  if(matches)return;
+  const hasSolo=decks.some(t=>t.solo),gain=deckAudioGain(d,hasSolo);
+  // Master zero, excluded solo and closed crossfade must remain silent.
+  if(gain<0.0001){applyDeckVolume(d,hasSolo,true);return;}
+  if(muted!==d.lastMuted)d.muted=muted;
+  if(Math.abs(actual-d.lastVolume)>=1&&actual>0){d.volume.value=clamp(actual/gain,85);}
+  else if(actual===0&&d.lastVolume>=1&&!muted&&!d.muted)d.volume.value=0;
+  applyDeckVolume(d,hasSolo,true);paintTrackSwitches(d,hasSolo);persist();
+ }catch{}
 }
 function mix(save=true){
  const hasSolo=decks.some(d=>d.solo),x=+$('#cross').value/100,m=+$('#master').value/100;
@@ -131,3 +158,5 @@ function createDeckPlayer(d){
 window.onYouTubeIframeAPIReady=()=>decks.forEach(createDeckPlayer);
 $('#cross').oninput=mix;$('#master').oninput=$('#master').onchange=()=>mix();$('#center').onclick=()=>{$('#cross').value=50;mix()};$('#playall').onclick=toggleAll;$('#stopall').onclick=()=>{if(typeof cancelFade==='function')cancelFade();decks.forEach(d=>{if(d.ready){if(d.loop){d.loop.enabled=false;paintLoop(d)}d.player.pauseVideo();d.player.seekTo(0,true);d.player.pauseVideo()}})};$('#help').onclick=()=>$('#guide').showModal();$('#closehelp').onclick=()=>$('#guide').close();mix();
 setInterval(()=>{decks.forEach(sync);paintTransport()},1500);const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>decks.filter(d=>d.sourceType!=='local').forEach(d=>status(d,'YouTube est inaccessible. Vérifiez la connexion et les autorisations du navigateur.'));document.head.append(script);setTimeout(()=>decks.filter(d=>d.sourceType!=='local'&&!d.ready&&/^https?:$/.test(location.protocol)).forEach(d=>status(d,'YouTube tarde à répondre. Vérifiez la connexion ou rechargez la page.')),15000);
+
+setInterval(()=>decks.forEach(syncYouTubeVolume),250);
