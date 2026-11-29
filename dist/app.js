@@ -59,11 +59,15 @@ function applyDeckVolume(d,hasSolo,force=false){
  if(delay){const player=d.player,generation=d.audioGeneration;d.audioTimer=setTimeout(()=>{d.audioTimer=null;if(d.player===player&&d.audioGeneration===generation)sendDeckVolume(d,value,d.group)},delay);}
  else sendDeckVolume(d,value,d.group);
 }
-function startDeck(d){
+function prepareDeckAudio(d){
  if(!d.ready)return;
  const hasSolo=decks.some(track=>track.solo);
  if(d.sourceType!=='local'&&!d.muted&&deckAudioGain(d,hasSolo)*Number(d.volume.value)>=.5)d.player.unMute?.();
  applyDeckVolume(d,hasSolo,true);
+}
+function startDeck(d){
+ if(!d.ready)return;
+ prepareDeckAudio(d);
  d.player.playVideo();
 }
 function paintSoundUnlock(d){
@@ -167,7 +171,7 @@ function createDeckPlayer(d){
  const params=new URLSearchParams({enablejsapi:'1',listType:'playlist',list:d.list,index:String(d.index),autoplay:'0',playsinline:'1',origin:location.origin});
  frame.src='https://www.youtube.com/embed/videoseries?'+params;
  d.root.querySelector('.video').replaceChildren(frame);
- d.player=new YT.Player(frame,{events:{onReady:()=>{if(!current())return;d.ready=true;updateTransport();d.root.querySelectorAll('[data-action],.speed select').forEach(b=>b.disabled=false);if(d.pendingLoop){restoreLoop(d,d.pendingLoop);d.pendingLoop=null}status(d,'Prêt · cliquez sur Lecture pour commencer.');mix();sync(d)},onStateChange:e=>{if(!current())return;if(e.data===1)applyDeckVolume(d,decks.some(track=>track.solo),true);const labels={'1':'Lecture en cours','2':'En pause','3':'Chargement…','0':'Morceau terminé','5':'Prêt à lire','-1':'Prêt à lire'};status(d,labels[e.data]||'Prêt');paintTransport();if(typeof loopTick==='function')loopTick(d);sync(d)},onPlaybackRateChange:()=>{if(current())rates(d)},onAutoplayBlocked:()=>{if(current())status(d,'Cliquez sur Lecture directement dans le lecteur YouTube.')},onError:e=>{if(!current())return;if(e.data===153){status(d,'Erreur YouTube 153 : identification de la page bloquée. Ouvrez le site directement dans un onglet, puis vérifiez les extensions ou réglages de confidentialité qui suppriment le référent pour ce site.');return;}const errors={2:'Lien ou identifiant non valide.',5:'Le navigateur ne peut pas lire cette vidéo.',100:'Vidéo supprimée ou privée.',101:'Intégration refusée par cette vidéo.',150:'Intégration refusée par cette vidéo.',153:'YouTube ne reconnaît pas l’origine de la page.'};status(d,(errors[e.data]||'Lecture indisponible.')+' Essayez le titre suivant ou ouvrez YouTube.')}}});
+ d.player=new YT.Player(frame,{events:{onReady:()=>{if(!current())return;d.ready=true;updateTransport();d.root.querySelectorAll('[data-action],.speed select').forEach(b=>b.disabled=false);if(d.pendingLoop){restoreLoop(d,d.pendingLoop);d.pendingLoop=null}status(d,'Prêt · cliquez sur Lecture pour commencer.');prepareDeckAudio(d);mix();sync(d)},onStateChange:e=>{if(!current())return;if(e.data===1)applyDeckVolume(d,decks.some(track=>track.solo),true);const labels={'1':'Lecture en cours','2':'En pause','3':'Chargement…','0':'Morceau terminé','5':'Prêt à lire','-1':'Prêt à lire'};status(d,labels[e.data]||'Prêt');paintTransport();if(typeof loopTick==='function')loopTick(d);sync(d)},onPlaybackRateChange:()=>{if(current())rates(d)},onAutoplayBlocked:()=>{if(current())status(d,'Cliquez sur Lecture directement dans le lecteur YouTube.')},onError:e=>{if(!current())return;if(e.data===153){status(d,'Erreur YouTube 153 : identification de la page bloquée. Ouvrez le site directement dans un onglet, puis vérifiez les extensions ou réglages de confidentialité qui suppriment le référent pour ce site.');return;}const errors={2:'Lien ou identifiant non valide.',5:'Le navigateur ne peut pas lire cette vidéo.',100:'Vidéo supprimée ou privée.',101:'Intégration refusée par cette vidéo.',150:'Intégration refusée par cette vidéo.',153:'YouTube ne reconnaît pas l’origine de la page.'};status(d,(errors[e.data]||'Lecture indisponible.')+' Essayez le titre suivant ou ouvrez YouTube.')}}});
 }
 window.onYouTubeIframeAPIReady=()=>decks.forEach(createDeckPlayer);
 $('#cross').oninput=mix;$('#master').oninput=$('#master').onchange=()=>mix();$('#center').onclick=()=>{$('#cross').value=50;mix()};$('#playall').onclick=toggleAll;$('#stopall').onclick=()=>{if(typeof cancelFade==='function')cancelFade();decks.forEach(d=>{if(d.ready){if(d.loop){d.loop.enabled=false;paintLoop(d)}d.player.pauseVideo();d.player.seekTo(0,true);d.player.pauseVideo()}})};$('#help').onclick=()=>$('#guide').showModal();$('#closehelp').onclick=()=>$('#guide').close();mix();
