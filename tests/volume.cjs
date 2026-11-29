@@ -30,3 +30,12 @@ for(let i=0;i<5;i++){
  assert.equal(decks[0].volume.value,80);assert.equal(decks[0].player.muted,false);
 }
 console.log('PASS: descending slider, zero and recovery, repeated fade without native mute or reverse feedback');
+let started=0,unmuted=0;
+decks[0].player.playVideo=()=>started++;
+decks[0].player.unMute=()=>unmuted++;
+decks[0].player.isMuted=()=>false; // stale cached state must not suppress explicit unlock
+ctx.startDeck(decks[0]);assert.equal(started,1);assert.equal(unmuted,1);
+decks[0].muted=true;ctx.startDeck(decks[0]);assert.equal(unmuted,1);assert.equal(decks[0].player.value,0);
+decks[0].muted=false;decks[0].player.isMuted=()=>true;decks[0].soundUnlock={hidden:true};ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,false);
+ui['#master'].value=0;ctx.paintSoundUnlock(decks[0]);assert.equal(decks[0].soundUnlock.hidden,true);
+console.log('PASS: explicit playback unlock, stale mute state, track mute and master-zero priority');
