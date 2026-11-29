@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.3.0
+# MIXTAPE A-B — v0.3.1
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -11,7 +11,7 @@ Version en ligne : https://double-playlist-dsf.earweare.chatgpt.site
 - Volume et transport généraux.
 - Crossfader commun entre groupes X/Y ; affectation X, Y ou Indépendant par lecteur.
 - Fondu automatique en millisecondes ou LFO : sinus, triangle, dent de scie, aléatoire lissé.
-- LFO réglable de 0,005 à 2 Hz (cycle de 200 à 0,5 s), profondeur et centre.
+- LFO réglable de 0,005 à 10 Hz (cycle de 200 à 0,1 s), profondeur et centre.
 - Un geste manuel sur le crossfader, Centrer ou un fondu X/Y désactive le LFO.
 - Boucles de passage avec repères d’entrée et de sortie.
 - Enregistrement et rappel de mixtapes nommées dans le navigateur.
@@ -82,3 +82,8 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - LFO du crossfade avec fréquence, profondeur, centre et quatre formes.
 - Mixtapes : sauvegarde du nombre de lecteurs, des affectations et du LFO ; compatibilité avec les anciennes mixtapes A/B.
 - Vérification navigateur : ajout/retrait, rappel ABCD avec groupes et LFO, reprise manuelle. La lecture simultanée de huit vidéos reste dépendante du navigateur et de YouTube.
+
+### 0.3.1 — 29 novembre 2026
+- Interface ajustée à la hauteur de fenêtre, collections défilantes et sélecteurs de playlists superposés.
+- Grille adaptée au nombre de lecteurs ; mixeur toujours visible.
+- Slider logarithmique du LFO de 0,005 à 10 Hz, valeur numérique éditable.
