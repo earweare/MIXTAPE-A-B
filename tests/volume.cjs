@@ -16,25 +16,17 @@ decks[0].solo=true;ctx.mix();assert.equal(decks[1].player.value,0);decks[0].mute
 ui['#audio-cross-link'].checked=true;ctx.mix();assert.equal(decks[0].player.value,0);assert.equal(decks[1].player.value,40);
 console.log('PASS: track/master, independent video LFO, cached command retry, YouTube mute, failed player isolation, solo/mute, linked fade');
 
-// The iframe reports the effective level, not a fourth gain stage.
-ui['#audio-cross-link'].checked=false;ui['#master'].value=50;
-decks[0].volume.value=80;ctx.mix();ctx.syncYouTubeVolume(decks[0]);
-assert.equal(decks[0].audioPending,false);
-decks[0].player.value=20;ctx.syncYouTubeVolume(decks[0]);
-assert.equal(decks[0].volume.value,40);assert.equal(decks[0].player.value,20);
-ctx.syncYouTubeVolume(decks[0]);decks[0].player.muted=true;ctx.syncYouTubeVolume(decks[0]);
-assert.equal(decks[0].muted,false);assert.equal(decks[0].volume.value,40);assert.equal(decks[0].player.value,20);
-ctx.syncYouTubeVolume(decks[0]);decks[0].player.muted=false;ctx.syncYouTubeVolume(decks[0]);
-assert.equal(decks[0].muted,false);assert.equal(decks[0].player.value,20);
-ui['#master'].value=0;ctx.mix();ctx.syncYouTubeVolume(decks[0]);decks[0].player.value=100;decks[0].player.muted=false;ctx.syncYouTubeVolume(decks[0]);
-assert.equal(decks[0].player.value,0);assert.equal(decks[0].volume.value,40);
-console.log('PASS: native YouTube slider, mute/unmute, acknowledgement, master-zero protection');
-
-ui['#master'].value=50;ui['#audio-cross-link'].checked=true;ctx.mix();
-for(let i=0;i<5;i++){
- ui['#cross'].value=100;ctx.mix(false);ctx.syncYouTubeVolume(decks[0]);
- assert.equal(decks[0].player.muted,false);assert.equal(decks[0].player.value,0);
- ui['#cross'].value=0;ctx.mix(false);ctx.syncYouTubeVolume(decks[0]);
- assert.equal(decks[0].player.value,20);assert.equal(decks[0].volume.value,40);
+// No polling/reverse synchronization: delayed iframe echoes cannot alter track gain.
+assert(!source.includes('function syncYouTubeVolume'));
+ui['#master'].value=50;ui['#audio-cross-link'].checked=false;
+for(const level of [80,60,40,20,0,20,80]){
+ decks[0].volume.value=level;ctx.mix();assert.equal(decks[0].player.value,level/2);
+ assert.equal(decks[0].player.muted,false);
 }
-console.log('PASS: repeated crossfade zero crossings never activate YouTube mute or latch silence');
+ui['#audio-cross-link'].checked=true;
+for(let i=0;i<5;i++){
+ ui['#cross'].value=100;ctx.mix(false);assert.equal(decks[0].player.value,0);
+ ui['#cross'].value=0;ctx.mix(false);assert.equal(decks[0].player.value,40);
+ assert.equal(decks[0].volume.value,80);assert.equal(decks[0].player.muted,false);
+}
+console.log('PASS: descending slider, zero and recovery, repeated fade without native mute or reverse feedback');
