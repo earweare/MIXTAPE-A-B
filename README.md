@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.11
+# MIXTAPE A-B — v0.4.12
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -160,3 +160,9 @@ Les sliders ne réécrivent plus les pistes inchangées. Les commandes YouTube s
 ## v0.4.11 — Initialisation sonore des lecteurs
 
 Les lecteurs prêts demandent explicitement la sortie du muet YouTube avant le réglage du niveau, sans lancer automatiquement la lecture. Mute, Solo et volume nul restent prioritaires.
+
+## v0.4.12 — Retour au contrôle direct du volume
+
+Retour au app.js de la v0.4.3 (source 0f311bf), avec le calcul direct setVolume des premières versions. Seules la préférence et la formule de liaison audio/vidéo sont réintroduites. Suppression des démutages, vérifications et commandes différées ajoutés de 0.4.5 à 0.4.11. Les autres fonctionnalités restent présentes. Cette restauration doit être validée dans le navigateur affecté.
+
+Au démarrage, Mute et Solo sont désactivés sur toutes les pistes : la session automatique ne rétablit plus de coupures cachées. Le rappel explicite des mixtapes conserve ces états. Le centre du mixeur indique les pistes en SOLO.
