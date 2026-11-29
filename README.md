@@ -1,4 +1,4 @@
-# MIXTAPE A-B — v0.4.4
+# MIXTAPE A-B — v0.4.5
 
 Station de mixage de 2 à 8 playlists YouTube, par DSF.
 
@@ -127,3 +127,10 @@ Pour mettre à jour une copie clonée avec GitHub Desktop : sélectionner MIXTAP
 - Son indépendant du crossfade vidéo et du LFO par défaut : volumes, Solo/Mute et master restent actifs.
 - Option Lier le son au crossfade mémorisée dans les mixtapes et la session.
 - Vumètre et accès aux entrées audio retirés de l’interface.
+
+## v0.4.5 — Commandes de volume
+
+- Les gestes sur les volumes retransmettent le niveau même si la valeur précédente était en cache.
+- Réapplication du niveau au démarrage de la lecture YouTube et gestion de son mode muet interne.
+- Une erreur de volume sur une piste ne bloque plus les autres.
+- Vérification : `node tests/volume.cjs` et `node tests/local-media.cjs` (lecteurs simulés).
